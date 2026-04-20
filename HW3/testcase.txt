@@ -1,0 +1,72 @@
+# =========================================================
+# 8-bit processor test for LDI/ADD/SUB/INC/DEC/ADDC/PASS
+#
+# Instruction format:
+#   [ opcode(3) | op1(2) | op2(2) | type(1) ]
+#
+# Program (addr / decimal encoding):
+#   0: LDI   R1, #3      -> 143
+#   1: LDI   R2, #1      -> 147
+#   2: ADD   R1, R2      -> 12
+#   3: SUB   R1, R2      -> 108
+#   4: INC   R1          -> 168
+#   5: DEC   R1          -> 200
+#   6: ADDC  R1, R2      -> 44
+#   7: PASS  R1          -> 136
+#
+# Expected:
+#   R1: 0 -> 3 -> 3 -> 4 -> 3 -> 4 -> 3 -> 5 -> 5
+#   R2: 0 -> 0 -> 1 -> 1 -> 1 -> 1 -> 1 -> 1 -> 1
+# =========================================================
+
+clk program_counter Instruct_memInput instructMem_ctrl IR_output IR_crtl inst_writeback ALU_output 
+
+# ---------------------------------------------------------
+# settle
+# ---------------------------------------------------------
+repeat(5) C X 0 0 X X X X
+
+# ---------------------------------------------------------
+# program instruction memory (addr 0–7)
+# one write pulse per instruction
+# ---------------------------------------------------------
+
+# addr 0 : 143 = LDI R1, #3
+C X 143 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 1 : 147 = LDI R2, #1
+C X 147 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 2 : 12 = ADD R1, R2
+C X 12 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 3 : 108 = SUB R1, R2
+C X 108 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 4 : 168 = INC R1
+C X 168 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 5 : 200 = DEC R1
+C X 200 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 6 : 44 = ADDC R1, R2
+C X 44 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# addr 7 : 136 = PASS R1
+C X 136 1 X X X X
+repeat(3) C X 0 0 X X X X
+
+# stop programming
+repeat(5) C X 0 0 X X X X
+
+# ---------------------------------------------------------
+# run program
+# ---------------------------------------------------------
+repeat(40) C X 0 0 X X X X
